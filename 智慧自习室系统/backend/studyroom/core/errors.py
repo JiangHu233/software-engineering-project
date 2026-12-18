@@ -27,6 +27,11 @@ ERRORS: dict[str, tuple[int, str, str | None]] = {
     "LAST_ADMIN_FORBIDDEN": (422, "该操作会使系统失去全部可用管理员。", "Q-23"),
     "DUPLICATE_VIOLATION": (409, "该预约已存在违约记录。", "BR-11"),
     "REASON_REQUIRED": (400, "必填原因为空。", "BR-12"),
+    "BLACKLIST_ALREADY_ACTIVE": (409, "该学生已在预约限制期内，无法重复加入。", "EQ-2"),
+    "BLACKLIST_NOT_ACTIVE": (409, "该黑名单记录不在限制期内（已解除或已期满）。", "EQ-6"),
+    "USERNAME_TAKEN": (409, "用户名已存在，请换一个。", "U-5"),
+    "CHECKIN_CODE_REQUIRED": (422, "当前自习室启用了到场签到码，请输入签到码。", "EFR-03"),
+    "CHECKIN_CODE_INVALID": (422, "签到码不正确或已失效，请获取当日最新签到码。", "EFR-03"),
     "RATE_LIMITED": (429, "请求过于频繁，请稍后再试。", "NFR-07"),
     "INTERNAL_ERROR": (500, "服务内部错误，请稍后重试。", "NFR-01"),
 }

@@ -10,11 +10,11 @@ from datetime import datetime, timedelta
 import json
 
 from ..extensions import db
-from ..models import (Blacklist, Reservation, SeatOccupancy, Violation,
+from ..models import (Reservation, SeatOccupancy, Violation,
                       VK_EARLY_LEAVE, VK_NO_CHECKOUT, VK_NO_SHOW, VK_ON_SITE,
                       add_audit, add_outbox)
 from ..core.errors import ApiError
-from . import credit_service, rule_params
+from . import blacklist_service, credit_service, rule_params
 from .timeutil import now
 
 # 学生端默认脱敏模板（Q-20 裁决 C）
@@ -96,27 +96,23 @@ def record_violation(reservation: Reservation, kind: str, *, operator_id: int | 
     # 计分（单一实现：credit_service）；上面已 flush，COUNT 天然含本条
     score = credit_service.term_score(reservation.user_id)
 
-    # 黑名单判定（ST-13 / ST-13a），写前先关闭已过期行（U-8）
-    credit_service.close_expired(reservation.user_id)
+    # 黑名单判定（ST-13 / ST-13a）：写入统一走 blacklist_service.ensure_entry（唯一实现），
+    # 管理员手动加入（ST-13'）与本分支共用同一"延长或新建"逻辑（Q-09 裁决 A）。
     triggered = False
     until = None
     active = credit_service.active_blacklist(reservation.user_id)
-    if active is not None:
-        # 期内再违约：n 不变，until = MAX(until, now + days(n))，不新建第二条（Q-09 裁决 A）
-        n = credit_service.entries_in_term(reservation.user_id)
+    if active is not None or score >= int(params["violationScoreThreshold"]):
+        if active is not None:
+            # 期内再违约：n 不变（Q-08/Q-09 裁决 A）
+            n = credit_service.entries_in_term(reservation.user_id)
+        else:
+            n = credit_service.entries_in_term(reservation.user_id) + 1  # 进入前 +1（Q-08）
         days = credit_service.blacklist_days(n, params)
         candidate = now() + timedelta(days=days)
-        if candidate > active.blacklist_until:
-            active.blacklist_until = candidate
-        until = active.blacklist_until
-    elif score >= int(params["violationScoreThreshold"]):
-        n = credit_service.entries_in_term(reservation.user_id) + 1  # 进入前 +1（Q-08）
-        days = credit_service.blacklist_days(n, params)
-        until = now() + timedelta(days=days)
-        db.session.add(Blacklist(user_id=reservation.user_id, source="AUTO",
-                                 triggered_by_violation_id=None, blacklist_until=until,
-                                 rule_version=version))
-        triggered = True
+        row, triggered = blacklist_service.ensure_entry(
+            reservation.user_id, until=candidate, source="AUTO",
+            triggered_by_violation_id=violation.id, rule_version=version)
+        until = row.blacklist_until
 
     db.session.flush()  # 拿 violation.id
 

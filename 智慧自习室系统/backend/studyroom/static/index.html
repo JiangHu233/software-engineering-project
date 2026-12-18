@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>座位预约 · 知时</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261217b">
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="container">
+<section class="hero"><div><div class="eyebrow">YOUR QUIET CORNER AWAITS</div><h1>今天，想在哪里专注？</h1><p>选一间喜欢的自习室，为自己留一段不被打扰的时间。</p></div><div class="hero-orb">安静<br><span>从此刻开始</span></div></section>
+<div id="blacklist-notice" hidden></div>
+<section class="section-heading"><div><div class="eyebrow">FIND YOUR SEAT</div><h2>挑选座位</h2></div><form class="date-picker"><label for="date">预约日期</label><input id="date" name="date" type="date"></form></section>
+<div id="rooms"></div>
+<section class="section-heading history-heading" id="mine-heading"><div><div class="eyebrow">YOUR STUDY JOURNEY</div><h2>我的预约</h2></div><span class="muted" id="mine-hint">最近 20 条记录</span></section>
+<div class="table-wrap" id="mine-table"><table><thead><tr><th>座位</th><th>预约时段</th><th>状态</th><th>操作</th></tr></thead><tbody id="mine-rows"><tr><td class="empty" colspan="4">加载中…</td></tr></tbody></table></div>
+<section class="history-heading" id="violation-section" hidden><h2>我的违约记录</h2><div class="table-wrap"><table><thead><tr><th>类型</th><th>说明</th><th>时间</th></tr></thead><tbody id="violation-rows"></tbody></table></div></section>
+<section class="history-heading" id="blacklist-history-section" hidden><h2>我的黑名单记录</h2><div class="table-wrap"><table><thead><tr><th>来源</th><th>进入时间</th><th>限制至</th><th>解除时间</th><th>状态</th></tr></thead><tbody id="blacklist-history-rows"></tbody></table></div></section>
+<p class="policy-note">规则提示：时段按整小时预约；取消、签到、签退时限与违约计分由服务端规则参数实时判定。</p>
+</main>
+<footer>智慧自习室预约与管理系统 <span>REST + JWT 版 · 无外部 AI 服务</span></footer>
+<script src="/static/js/api.js?v=20261217b"></script>
+<script src="/static/js/home.js?v=20261217b"></script>
+</body></html>

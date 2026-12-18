@@ -12,7 +12,7 @@ from ..extensions import db
 from ..models import (ACTIVE_STATUSES, RSV_BOOKED, RSV_CHECKED_IN, Reservation,
                       Seat, SeatOccupancy, SEAT_AVAILABLE, add_audit, add_outbox)
 from ..core.errors import ApiError, validation_failed
-from . import rule_params, seat_query
+from . import rule_params
 from .timeutil import effective_end_hour, is_on_hour, iso, now, slot_range
 
 

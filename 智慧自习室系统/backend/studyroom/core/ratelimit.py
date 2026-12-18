@@ -62,6 +62,14 @@ def install(app) -> None:
                 raise ApiError("RATE_LIMITED")
             return None
 
+        is_register = request.path == "/api/v1/auth/register" and request.method == "POST"
+        if is_register:
+            # 注册限流：单 IP 10/分（EFR-02/EQ-3 裁决 A，防批量刷号；注册无账号维度）
+            ip = request.remote_addr or "unknown"
+            if not _allow(f"register:ip:{ip}", app.config["RATE_LIMIT_REGISTER_PER_IP"]):
+                raise ApiError("RATE_LIMITED")
+            return None
+
         actor_id = _actor_id_from_token()
         if actor_id is None:
             return None  # 未认证请求由鉴权装饰器拒绝

@@ -31,6 +31,10 @@ def board(room_id: int) -> dict | None:
                         break
         item = {
             "seatId": seat.id, "seatLabel": seat.label, "state": state,
+            # E-F 增补：真实生命周期三态（AVAILABLE/MAINTENANCE/DISABLED）。
+            # state 是 C-7 派生视图态（含 BOOKED/IN_USE），不能驱动停用/恢复操作——
+            # 在用座位底层是 AVAILABLE，前端须按 seatState 渲染"停用"（ADR-2 联动终止）。
+            "seatState": seat.state,
         }
         if current is not None:
             item["currentReservation"] = {

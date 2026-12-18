@@ -11,7 +11,7 @@ from ...core.db_txn import immediate_transaction
 from ...core.errors import ApiError
 from ...core.responses import created, ok
 from ...extensions import db
-from ...models import (RSV_BOOKED, ROLE_STU, Reservation, Violation,
+from ...models import (RSV_BOOKED, Reservation, Violation,
                        add_audit)
 from ...schemas.common import field_str, get_json
 from ...services import reservation_service, rule_params
@@ -147,6 +147,19 @@ def check_in(reservation_id: int):
     if reservation.status not in (RSV_BOOKED, "CHECKED_IN"):
         raise ApiError("RESERVATION_STATE_CONFLICT",
                        fields={"currentStatus": reservation.status})
+
+    # EFR-03（EQ-4）：requireCheckinCode=ON 时凭当日房间码签到。
+    # 核码为只读快检，放锁外（§5.2 惯例）；仅 BOOKED 首签校验，CHECKED_IN 幂等重放不重复索码。
+    body = get_json()
+    checkin_code = body.get("checkinCode")
+    if checkin_code is not None and not isinstance(checkin_code, str):
+        raise ApiError("VALIDATION_FAILED", fields={"checkinCode": ["必须为字符串"]})
+    _, params = rule_params.current()
+    if reservation.status == RSV_BOOKED and params.get("requireCheckinCode") is True:
+        from ...services import checkin_code_service
+        if not (checkin_code or "").strip():
+            raise ApiError("CHECKIN_CODE_REQUIRED")
+        checkin_code_service.verify(reservation.seat.room_id, checkin_code)
 
     with immediate_transaction():
         idempotency.register(key, body_hash)

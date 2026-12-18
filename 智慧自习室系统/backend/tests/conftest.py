@@ -15,6 +15,16 @@ from studyroom import cli as _cli  # noqa: E402
 from studyroom.models import Reservation, Seat, SeatOccupancy, User  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _reset_rule_param_cache():
+    """rule_params 的 5 秒进程级缓存是全局的：参数类测试（如扫码开关）切到 ON 后
+    会泄漏进同进程的后续测试。每条用例前后强制失效（TASK-EC-01 引入）。"""
+    from studyroom.services import rule_params as _rp
+    _rp.invalidate_cache()
+    yield
+    _rp.invalidate_cache()
+
+
 @pytest.fixture()
 def app(tmp_path):
     app = create_app("test", {
