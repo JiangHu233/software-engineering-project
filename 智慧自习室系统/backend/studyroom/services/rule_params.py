@@ -8,7 +8,7 @@ from ..extensions import db
 from ..models import RuleParameter
 from .timeutil import now, parse_date
 
-# §5.8/§4.19：11 个规则参数的默认值与取值范围（判定一律读当前生效版本，禁止硬编码 D-10）
+# §5.8/§4.19：规则参数的默认值与取值范围（判定一律读当前生效版本，禁止硬编码 D-10）
 DEFAULT_PARAMS: dict[str, object] = {
     "bookingWindowDays": 7,
     "cancelLeadMinutes": 30,
@@ -21,6 +21,9 @@ DEFAULT_PARAMS: dict[str, object] = {
     "maxActiveReservations": 2,
     "semesterStart": "2026-09-01",
     "tokenTtlHours": 8,
+    # EFR-03（EQ-4 裁决）：到场签到码开关，GLOBAL 默认 OFF；旧参数行缺键时由
+    # current() 的 DEFAULT_PARAMS 合并兜底，无需迁移
+    "requireCheckinCode": False,
 }
 
 INT_PARAM_RANGES: dict[str, tuple[int, int]] = {
@@ -35,6 +38,8 @@ INT_PARAM_RANGES: dict[str, tuple[int, int]] = {
     "maxActiveReservations": (1, 10),
     "tokenTtlHours": (1, 24),
 }
+
+BOOL_PARAMS: set[str] = {"requireCheckinCode"}
 
 _CACHE_TTL_SECONDS = 5.0  # 进程内缓存上限（§5.8）
 _cached_at: float = 0.0
@@ -88,6 +93,9 @@ def validate_update(incoming: dict) -> dict:
             lo, hi = INT_PARAM_RANGES[key]
             if not isinstance(value, int) or isinstance(value, bool) or not (lo <= value <= hi):
                 errors[key] = [f"取值必须是 {lo}~{hi} 的整数"]
+        elif key in BOOL_PARAMS:
+            if not isinstance(value, bool):
+                errors[key] = ["取值必须是布尔值"]
         elif key == "semesterStart":
             if not isinstance(value, str):
                 errors[key] = ["必须是 YYYY-MM-DD 字符串"]

@@ -33,6 +33,8 @@ def _blacklist_payload(user_id: int) -> dict:
     return {
         "active": active is not None,
         "until": iso(active.blacklist_until) if active else None,
+        # FR-23 字段补全（演化 E-A02）：何时进入
+        "enteredAt": iso(active.created_at) if active else None,
         "reason": None,
         "entriesInTerm": credit_service.entries_in_term(user_id),
         "violationScore": credit_service.term_score(user_id),
@@ -80,6 +82,46 @@ def add_audit_login_fail(username: str, code: str = "UNAUTHENTICATED",
                       reason=f"u={username};ip={request.remote_addr}", result_code=code)
     except Exception:
         pass
+
+
+@api_bp.post("/auth/register")
+def register():
+    """API-24 自助注册（EFR-02，EQ-3 裁决 A：开放注册 + IP 限流）。
+
+    仅创建 STU 账号：role/account_status 一律取列默认值，不接受前端传入（防越权）；
+    U-5 唯一约束兜底并发重名；成功 201 不发 token，引导走登录。
+    不要求幂等键：username 唯一约束天然防重，重复注册安全（U-5）。
+    """
+    body = get_json()
+    username = field_str(body, "username", max_len=40)
+    display_name = field_str(body, "displayName", required=False, max_len=60)
+    password_raw = body.get("password")
+    if not isinstance(password_raw, str) or not (8 <= len(password_raw) <= 72):
+        raise ApiError("VALIDATION_FAILED", fields={
+            "password": ["password 必填且长度 8~72 字符（超长不截断）"]})
+
+    # 应用层先查重只为友好报错；并发窗口由 U-5 兜底
+    if User.query.filter_by(username=username).first() is not None:
+        raise ApiError("USERNAME_TAKEN", fields={"username": ["已被占用"]})
+
+    from sqlalchemy.exc import IntegrityError
+
+    with immediate_transaction():
+        user = User(username=username, display_name=display_name or username)
+        user.set_password(password_raw)
+        db.session.add(user)
+        try:
+            db.session.flush()
+        except IntegrityError as exc:  # U-5 并发重名
+            raise ApiError("USERNAME_TAKEN", fields={"username": ["已被占用"]}) from exc
+        add_audit("REGISTER", target_type="user", target_id=user.id)
+    return ok({
+        "userId": user.id,
+        "username": user.username,
+        "displayName": user.display_name,
+        "role": user.role,
+        "accountStatus": user.account_status,
+    }, status=201)
 
 
 @api_bp.post("/auth/logout")

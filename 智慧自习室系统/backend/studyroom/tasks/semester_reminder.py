@@ -3,7 +3,6 @@ from __future__ import annotations
 """T-4 学期初提醒（每天）：semesterStart 疑似未调整时只写审计告警，不改参数（Q-11 裁决 A）。"""
 from datetime import date
 
-from ..extensions import db
 from ..models import AuditLog, add_audit
 from ..core.db_txn import immediate_transaction
 from ..services import rule_params

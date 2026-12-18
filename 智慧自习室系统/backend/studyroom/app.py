@@ -40,9 +40,10 @@ def create_app(config_name: str | None = None, test_config: dict | None = None) 
     ratelimit.install(app)
 
     from .api import api_bp
-    from .api.v1 import (auth, seats, reservations, me, admin_rooms, admin_seats,
-                         admin_reservations, admin_users, rule_params, ops)
     app.register_blueprint(api_bp)
+
+    from .web import web_bp
+    app.register_blueprint(web_bp)
 
     from . import cli
     cli.register(app)

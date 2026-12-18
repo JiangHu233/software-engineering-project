@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 知时</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261217b">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/login"><span class="brand-mark">知</span><span>知时 <small>STUDY SPACE</small></span></a></header>
+<main class="container">
+<section class="login-layout"><div class="login-story"><div class="eyebrow">A BETTER WAY TO STUDY</div><h1>把好座位，<br>留给每个认真<br>向前的人。</h1><p>一站式自习空间预约与管理，让每一段专注都有座可依。</p><div class="story-orbit">知时 <span>·</span> 自习空间</div></div>
+<form class="login-card" id="login-form"><div class="eyebrow">WELCOME BACK</div><h2>欢迎回来</h2><p class="muted">登录以继续你的学习计划</p><label>账号<input name="username" autocomplete="username" required autofocus placeholder="请输入账号"></label><label>密码<input name="password" type="password" autocomplete="current-password" required placeholder="请输入密码"></label><button class="button primary wide" type="submit" id="login-btn">登录系统 <span>→</span></button><p class="muted" style="text-align:center"><a href="#" id="show-register">没有账号？注册学生账号 →</a></p><div class="demo-hint"><b>演示账号</b><br>学生：student / student123<br>管理员：admin / admin123</div></form>
+<form class="login-card" id="register-form" hidden><div class="eyebrow">JOIN US</div><h2>注册学生账号</h2><p class="muted">注册后即可预约自习室座位</p><label>账号<input name="username" autocomplete="username" required maxlength="40" placeholder="40 个字符以内"></label><label>昵称<input name="displayName" autocomplete="nickname" maxlength="60" placeholder="选填，默认与账号相同"></label><label>密码<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="8~72 个字符"></label><button class="button primary wide" type="submit" id="register-btn">注册 <span>→</span></button><p class="muted" style="text-align:center"><a href="#" id="show-login">已有账号？返回登录</a></p></form></section>
+</main><footer>智慧自习室预约与管理系统 <span>REST + JWT 版 · 无外部 AI 服务</span></footer>
+<script src="/static/js/api.js?v=20261217b"></script>
+<script src="/static/js/login.js?v=20261217b"></script>
+</body></html>

@@ -3,7 +3,7 @@ from __future__ import annotations
 """API-18a 用户概况 / 18b 账户启停（§4.18）。"""
 from datetime import datetime
 
-from flask import g, request
+from flask import g
 
 from ...core import idempotency
 from ...core.auth import login_required
@@ -11,7 +11,7 @@ from ...core.db_txn import immediate_transaction
 from ...core.errors import ApiError
 from ...core.responses import ok
 from ...extensions import db
-from ...models import (ACTIVE_STATUSES, ROLE_ADM, RSV_BOOKED, RSV_CHECKED_IN,
+from ...models import (ROLE_ADM, RSV_BOOKED, RSV_CHECKED_IN,
                        RSV_COMPLETED, RSV_VIOLATED, RSV_CANCELLED, Reservation, User,
                        Violation, add_audit)
 from ...schemas.common import field_str, get_json
@@ -58,6 +58,7 @@ def user_profile(user_id: int):
         "blacklist": {
             "active": active_bl is not None,
             "until": iso(active_bl.blacklist_until) if active_bl else None,
+            "enteredAt": iso(active_bl.created_at) if active_bl else None,
             "entriesInTerm": credit_service.entries_in_term(user.id),
         },
     })

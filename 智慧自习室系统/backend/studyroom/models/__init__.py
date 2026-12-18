@@ -7,13 +7,14 @@ from .reservation import (Reservation, SeatOccupancy, RSV_BOOKED, RSV_CANCELLED,
 from .violation import (Violation, Blacklist, VK_EARLY_LEAVE, VK_NO_CHECKOUT,
                         VK_NO_SHOW, VK_ON_SITE)
 from .rule_parameter import RuleParameter
+from .checkin import CheckinCode
 from .system import (IdempotencyRecord, AuditLog, NotificationOutbox, TokenRevocation,
                      ScanRun, add_audit, add_outbox, OUTBOX_CANCELLED, OUTBOX_COMPLETED,
                      OUTBOX_CREATED, OUTBOX_SEAT_UNAVAILABLE, OUTBOX_VIOLATION)
 
 __all__ = [
     "User", "Room", "Seat", "ZoneDictionary", "Reservation", "SeatOccupancy",
-    "Violation", "Blacklist", "RuleParameter", "IdempotencyRecord", "AuditLog",
+    "Violation", "Blacklist", "RuleParameter", "CheckinCode", "IdempotencyRecord", "AuditLog",
     "NotificationOutbox", "TokenRevocation", "ScanRun", "add_audit", "add_outbox",
     "ROLE_STU", "ROLE_ADM", "ROLE_OPS",
     "SEAT_AVAILABLE", "SEAT_MAINTENANCE", "SEAT_DISABLED",

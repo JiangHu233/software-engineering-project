@@ -13,7 +13,7 @@ from ...core.errors import ApiError, validation_failed
 from ...core.pagination import parse_pagination
 from ...core.responses import ok, page_meta
 from ...extensions import db
-from ...models import ROLE_OPS, ROLE_STU, Room, Seat, ZoneDictionary
+from ...models import ROLE_OPS, Room, Seat, ZoneDictionary
 from ...services import rule_params, seat_query
 from ...services.timeutil import (combine, end_of_day, iso, iso_date, now, parse_date,
                                   parse_hhmm, today)

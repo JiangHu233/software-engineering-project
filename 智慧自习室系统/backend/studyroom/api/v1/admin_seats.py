@@ -4,7 +4,7 @@ from __future__ import annotations
 
 路径按 §4.13.3 详细契约：POST /api/v1/admin/rooms/{roomId}/seats（裁定#1）。
 """
-from flask import g, request
+from flask import g
 
 from ...core import idempotency
 from ...core.auth import login_required
