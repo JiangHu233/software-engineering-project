@@ -14,7 +14,7 @@ from datetime import timedelta
 from studyroom.extensions import db as _db
 from studyroom.models import Blacklist, ScanRun, User, Violation
 
-from tests.conftest import book, day, ik, shift_reservation
+from tests.conftest import book, day, shift_reservation
 
 
 def _make_no_show(app, client, headers, seat_id):
@@ -139,7 +139,6 @@ def test_active_blacklist_not_released(app, client, stu_headers, room_and_seat):
 def test_blacklist_expire_uses_time_not_status(app, client, stu_headers, room_and_seat):
     """期满判定只看时间：读路径 blacklist_until>now，不依赖 released_at 被刷新。"""
     from studyroom.services import credit_service
-    from studyroom.services.timeutil import now as now_fn
     uid = _add_blacklist(client, days_from_now=-1)
     with app.app_context():
         # 未调用 expire，released_at 仍为 None，但读路径按时间判定已过期 → 不受限

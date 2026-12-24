@@ -11,10 +11,9 @@ from ...core.auth import login_required
 from ...core.pagination import (apply_sort, parse_enum_list, parse_from_to,
                                 parse_pagination)
 from ...core.responses import ok, page_meta
-from ...extensions import db
 from ...models import ACTIVE_STATUSES, Reservation, Violation
-from ...services import credit_service, reservation_service, rule_params
-from ...services.timeutil import iso, iso_date
+from ...services import blacklist_service, credit_service, reservation_service, rule_params
+from ...services.timeutil import iso, iso_date, now
 from ...services.violation_service import MASKED_TEMPLATES
 from .. import api_bp
 
@@ -124,8 +123,32 @@ def my_violations():
         "violationScore": score,
         "blacklistActive": active_bl is not None,
         "blacklistUntil": iso(active_bl.blacklist_until) if active_bl else None,
+        # FR-23 字段补全（演化 E-A02）：何时进入
+        "blacklistEnteredAt": iso(active_bl.created_at) if active_bl else None,
         "entriesInTerm": entries,
         "nextThreshold": int(params["violationScoreThreshold"]),  # 读当前生效版本，不硬编码
     }
     return ok({"summary": summary, "items": items},
               meta=page_meta(page, page_size, total))
+
+
+@api_bp.get("/me/blacklist")
+@login_required(roles=["STU"])
+def my_blacklist():
+    """API-23：本人黑名单历史（FR-23 自助查询，演化 E-A02）。
+
+    只读、无分页（一学期进入次数上限极小，全量返回）；
+    reason/触发违约明细不在本接口（脱敏口径见 API-12）。
+    """
+    items = [{
+        "blacklistId": row.id,
+        "source": row.source,
+        "enteredAt": iso(row.created_at),
+        "until": iso(row.blacklist_until),
+        "releasedAt": iso(row.released_at),
+        "revokedAt": iso(row.revoked_at),
+        "revokedReason": row.revoked_reason,
+        "active": (row.released_at is None and row.revoked_at is None
+                   and row.blacklist_until > now()),
+    } for row in blacklist_service.history(g.user.id)]
+    return ok({"items": items})

@@ -32,6 +32,8 @@ class Violation(db.Model, TimestampMixin):
 
     user = db.relationship("User", foreign_keys=[user_id], backref="violations")
     operator = db.relationship("User", foreign_keys=[operator_id])
+    # API-12/11 序列化需要预约摘要（seatLabel/roomName/时段）
+    reservation = db.relationship("Reservation")
 
     __table_args__ = (
         db.Index("ix_violation_user_created", "user_id", "created_at"),

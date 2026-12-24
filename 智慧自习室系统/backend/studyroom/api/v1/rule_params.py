@@ -3,7 +3,7 @@ from __future__ import annotations
 """API-19 规则参数 GET/PUT（§4.19）：版本化 + 乐观锁 + reason 四项启发式校验。"""
 from datetime import datetime
 
-from flask import g, request
+from flask import g
 
 from ...core import idempotency
 from ...core.auth import login_required

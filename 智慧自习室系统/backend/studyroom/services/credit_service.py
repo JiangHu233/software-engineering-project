@@ -5,7 +5,7 @@ from __future__ import annotations
 设计红线：termScore / blacklistDays 只有这一处实现；
 API-03/06/12/16 与扫描任务全部调用本模块，禁止各自计数。
 """
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from ..extensions import db
 from ..models import Blacklist, Violation

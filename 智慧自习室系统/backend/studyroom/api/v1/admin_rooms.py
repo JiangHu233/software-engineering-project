@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 """API-13a 新建自习室 / 13b 修改自习室（停用联动）/ 14 实时看板（§4.13.1/2、§4.14）。"""
-from flask import g, request
+from flask import g
 
 from ...core import idempotency
 from ...core.auth import login_required
@@ -12,7 +12,6 @@ from ...extensions import db
 from ...models import Room, Seat, add_audit
 from ...schemas.common import field_int, field_str, get_json
 from ...services import admin_resource, board_service
-from ...services.timeutil import iso
 from .. import api_bp
 
 
@@ -111,6 +110,36 @@ def update_room(room_id: int):
             "active": room.active,
             "affectedReservations": affected["cancelled"],
             "endedCheckIns": affected["ended"],
+        }, "meta": {"requestId": getattr(g, "request_id", None)}}
+        idempotency.finish(200, envelope)
+    return ok(envelope["data"])
+
+
+@api_bp.post("/admin/rooms/<int:room_id>/checkin-code")
+@login_required(roles=["ADM"])
+def issue_checkin_code(room_id: int):
+    """API-25：生成/轮换房间当日签到码（EFR-03）。
+
+    同日再次调用 = 轮换（U-9 每房间每日一条），旧码立即失效；
+    幂等键防重复提交；expiresAt 为当日 24:00（次日 T00:00，§3.1 R-2）。
+    """
+    from ...services import checkin_code_service
+    from ...services.timeutil import end_of_day, iso, iso_date
+
+    key, body_hash = idempotency.require_key()
+    replay = idempotency.precheck(g.user.id, key, body_hash)
+    if replay is not None:
+        return replay
+
+    with immediate_transaction():
+        idempotency.register(key, body_hash)
+        row, rotated = checkin_code_service.issue(room_id, operator_id=g.user.id)
+        envelope = {"data": {
+            "roomId": row.room_id,
+            "businessDate": iso_date(row.business_date),
+            "code": row.code,
+            "rotated": rotated,
+            "expiresAt": iso(end_of_day(row.business_date)),
         }, "meta": {"requestId": getattr(g, "request_id", None)}}
         idempotency.finish(200, envelope)
     return ok(envelope["data"])

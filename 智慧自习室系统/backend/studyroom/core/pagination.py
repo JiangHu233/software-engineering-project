@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from flask import request
 
 from ..services.timeutil import parse_date, parse_iso_local
-from .errors import validation_failed
+from .errors import ApiError, validation_failed
 
 MAX_PAGE_SIZE = 100
 MAX_FROM_TO_DAYS = 31
